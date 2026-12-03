@@ -96,6 +96,9 @@ def make_materials():
         "s": pbr_material("Stone", "#9e9883", roughness=0.85),
         "t": pbr_material("Moss", "#6f8558", roughness=0.9),
         "w": pbr_material("Brick", "#6b4d3d", roughness=0.9),
+        "b": pbr_material("Banana", "#ffee00", roughness=0.9),
+        "B": pbr_material("BananaSpot", "#464646", roughness=0.9),
+        "E": pbr_material("BananaEye", "#000000", roughness=0.9),
     })
 
 
@@ -191,6 +194,26 @@ def build_wall(bm):
         wwww
         """] * 3)
 
+def build_banana_slug(bm):
+    voxels(bm, ["""
+        .Bb.
+        .bb.
+        .bB.
+        ....
+        """,
+        """
+        ....
+        .bb.
+        .bB.
+        .bb.
+        """,
+        """
+        ....
+        ....
+        ....
+        EbbE
+        """])
+
 
 PIECES = {  # the dragon kit; the game finds each mesh by these names
     "head": build_head,
@@ -202,7 +225,9 @@ TILES = {  # one entry per kind in core/board.gd's TILES; a new kind is one buil
     "floor": build_floor,
     "wall": build_wall,
 }
-
+BANANA_SLUG = {
+    "bananaSlug": build_banana_slug,
+}
 
 # --- Objects and layout ---------------------------------------------------------
 
@@ -237,7 +262,7 @@ def lay_out_kit(scene):
     """One row per registry, so a GLB viewer shows a tidy catalog instead of every piece
     stacked on the origin. Each mesh is still modeled around its own cell's center."""
     spacing = 1.5
-    for row, registry in enumerate([PIECES, TILES]):
+    for row, registry in enumerate([PIECES, TILES, BANANA_SLUG]):
         for column, (name, build) in enumerate(registry.items()):
             make_object(scene, name, build, location=(column * spacing, -row * spacing, 0))
 

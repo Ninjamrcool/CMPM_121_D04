@@ -3,6 +3,7 @@
 extends Node3D
 
 const GRID := Vector2i(48, 48)  # your call: bigger grids make the dragon feel finer
+const SEED := 121
 const TICK_SECONDS := 0.1
 const CAMERA_OFFSET := Vector3(0, 11, 7.5)  # above and behind the head
 const DIRECTIONS := {
@@ -12,9 +13,10 @@ const DIRECTIONS := {
 	"ui_right": Vector2i.RIGHT,
 }
 
-var session := Session.new(GRID)
+var session := Session.new(GRID, SEED)
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segments: Array[MeshInstance3D] = []
+var food: MeshInstance3D = null
 var camera := Camera3D.new()
 var _clock := 0.0
 
@@ -23,6 +25,7 @@ func _ready() -> void:
 	meshes = Stage.load_kit()
 	_build_stage()
 	_draw_dragon()
+	_create_food()
 
 
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
@@ -38,7 +41,24 @@ func _process(delta: float) -> void:
 		_clock -= TICK_SECONDS
 		session.tick()
 		_draw_dragon()
+		_update_food()
 	_follow(delta)
+
+
+func _create_food() -> void:
+	food = MeshInstance3D.new()
+	food.mesh = meshes["bananaSlug"]
+	add_child(food)
+	_update_food()
+
+
+func _update_food() -> void:
+	food.position = _center(session.foodLocation)
+
+	# Give the food a random rotation for each new position
+	var random = RandomNumberGenerator.new()
+	random.seed = session.sessionSeed + session.dragon.body.size()
+	food.rotation.y = (random.randi() % 4) * (PI / 2)
 
 
 ## Sky, light, and tiles live in app/stage.gd; the camera follows the head.
