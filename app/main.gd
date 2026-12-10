@@ -18,6 +18,7 @@ var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (
 var segments: Array[MeshInstance3D] = []
 var food: MeshInstance3D = null
 var camera := Camera3D.new()
+var game_over_ui: CanvasLayer
 var _clock := 0.0
 
 
@@ -26,6 +27,7 @@ func _ready() -> void:
 	_build_stage()
 	_draw_dragon()
 	_create_food()
+	_build_game_over_ui()
 
 
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
@@ -33,6 +35,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	for action in DIRECTIONS:
 		if event.is_action_pressed(action):
 			session.dragon.turn(DIRECTIONS[action])
+
+	if session.game_over and event.is_action_pressed("ui_accept"):
+		session.reset()
 
 
 func _process(delta: float) -> void:
@@ -42,6 +47,7 @@ func _process(delta: float) -> void:
 		session.tick()
 		_draw_dragon()
 		_update_food()
+		_update_game_over_ui()
 	_follow(delta)
 
 
@@ -59,6 +65,13 @@ func _update_food() -> void:
 	var random = RandomNumberGenerator.new()
 	random.seed = session.session_seed + session.dragon.body.size()
 	food.rotation.y = (random.randi() % 4) * (PI / 2)
+
+
+func _update_game_over_ui() -> void:
+	if session.game_over:
+		game_over_ui.visible = true
+	else:
+		game_over_ui.visible = false
 
 
 ## Sky, light, and tiles live in app/stage.gd; the camera follows the head.
@@ -91,6 +104,24 @@ func _draw_dragon() -> void:
 		segment.mesh = meshes[Kit.Piece.keys()[placed[i][0]].to_lower()]
 		segment.position = _center(cell)
 		segment.rotation.y = placed[i][1] * PI / 2
+
+
+func _build_game_over_ui() -> void:
+	game_over_ui = CanvasLayer.new()
+	game_over_ui.visible = false
+
+	var container: CenterContainer = CenterContainer.new()
+	container.set_anchors_preset(Control.PRESET_FULL_RECT)
+
+	var label: Label = Label.new()
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 70)
+	label.text = "Game Over\nPress space to restart"
+
+	game_over_ui.add_child(container)
+	container.add_child(label)
+	add_child(game_over_ui)
 
 
 func _center(cell: Vector2i) -> Vector3:
