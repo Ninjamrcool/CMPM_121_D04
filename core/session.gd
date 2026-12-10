@@ -4,14 +4,14 @@
 class_name Session
 extends RefCounted
 
-var sessionSeed: int
+var session_seed: int
 var board: Board
 var dragon: Dragon
-var foodLocation: Vector2i
+var food_location: Vector2i
 
 
-func _init(grid_size: Vector2i, initSeed: int) -> void:
-	sessionSeed = initSeed
+func _init(grid_size: Vector2i, init_seed: int) -> void:
+	session_seed = init_seed
 	board = Board.bordered(grid_size)
 	dragon = Dragon.new(grid_size)
 	_scatter_food()
@@ -19,7 +19,7 @@ func _init(grid_size: Vector2i, initSeed: int) -> void:
 
 func _scatter_food() -> void:
 	var random = RandomNumberGenerator.new()
-	random.seed = sessionSeed + dragon.body.size()
+	random.seed = session_seed + dragon.body.size()
 
 	var attempts: int = 0
 	while attempts < 1000:
@@ -27,7 +27,7 @@ func _scatter_food() -> void:
 		var y := random.randi() % board.size.y
 		var cell := Vector2i(x, y)
 		if !board.is_solid(cell) and !dragon.body.has(cell):
-			foodLocation = cell
+			food_location = cell
 			return
 		attempts += 1
 
@@ -38,10 +38,10 @@ func _scatter_food() -> void:
 ## own body and with solid tiles (board.is_solid). Each needs the dragon and something
 ## else, which is why they go here rather than in Dragon.tick.
 func tick() -> void:
-	var oldDragonTail := dragon.body[dragon.body.size() - 1]
+	var old_dragon_tail := dragon.body[dragon.body.size() - 1]
 
 	dragon.tick()
 
-	if dragon.body[0] == foodLocation:
-		dragon.body.push_back(oldDragonTail)
+	if dragon.body[0] == food_location:
+		dragon.body.push_back(old_dragon_tail)
 		_scatter_food()

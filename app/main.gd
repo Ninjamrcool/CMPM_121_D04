@@ -53,11 +53,11 @@ func _create_food() -> void:
 
 
 func _update_food() -> void:
-	food.position = _center(session.foodLocation)
+	food.position = _center(session.food_location)
 
 	# Give the food a random rotation for each new position
 	var random = RandomNumberGenerator.new()
-	random.seed = session.sessionSeed + session.dragon.body.size()
+	random.seed = session.session_seed + session.dragon.body.size()
 	food.rotation.y = (random.randi() % 4) * (PI / 2)
 
 

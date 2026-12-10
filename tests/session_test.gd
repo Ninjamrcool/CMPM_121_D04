@@ -14,17 +14,17 @@ func test_the_dragon_starts_on_open_floor_inside_a_wall() -> void:
 
 
 func test_food_never_spawns_inside_solid_cell_or_dragon() -> void:
-	var testSeed: int = 0
-	while testSeed < 1000:
-		var session := Session.new(Vector2i(10, 10), testSeed)
-		assert_true(not session.board.is_solid(session.foodLocation))
-		assert_true(not session.dragon.body.has(session.foodLocation))
-		testSeed += 1
+	var test_seed: int = 0
+	while test_seed < 1000:
+		var session := Session.new(Vector2i(10, 10), test_seed)
+		assert_true(not session.board.is_solid(session.food_location))
+		assert_true(not session.dragon.body.has(session.food_location))
+		test_seed += 1
 
 
 func test_eating_food_increases_dragon_size() -> void:
 	var session := Session.new(Vector2i(10, 10), 121)
-	session.foodLocation = Vector2i(6, 5)
-	var oldDragonSize := session.dragon.body.size()
+	session.food_location = Vector2i(6, 5)
+	var old_dragon_size := session.dragon.body.size()
 	session.tick()
-	assert_eq(oldDragonSize + 1, session.dragon.body.size())
+	assert_eq(old_dragon_size + 1, session.dragon.body.size())
