@@ -103,6 +103,12 @@ def make_materials():
         "b": pbr_material("Banana", "#ffee00", roughness=0.9),
         "B": pbr_material("BananaSpot", "#464646", roughness=0.9),
         "E": pbr_material("BananaEye", "#000000", roughness=0.9),
+
+        "m": pbr_material("MushroomCap", "#d63c3c", roughness=0.9),
+        "M": pbr_material("MushroomSpot", "#f5f5f5", roughness=0.9),
+        "s": pbr_material("MushroomStem", "#efe3c8", roughness=0.9),
+        "d": pbr_material("Dew", "#7fd3ff", roughness=0.2, emission="#7fd3ff", strength=2.0),
+        "o": pbr_material("MoltShell", "#c9b79c", roughness=0.9),
     })
 
 
@@ -234,6 +240,70 @@ def build_banana_slug(bm):
         """])
 
 
+def build_mushroom(bm):
+    voxels(bm, [
+        """
+        ....
+        .ss.
+        .ss.
+        ....
+        """,
+        """
+        ....
+        .ss.
+        .ss.
+        ....
+        """,
+        """
+        mmmm
+        mMmM
+        mmmm
+        mmmm
+        """,
+        """
+        ....
+        .mM.
+        .mm.
+        ....
+        """])
+
+def build_dew(bm):
+    voxels(bm, [
+        """
+        .dd.
+        dddd
+        dddd
+        .dd.
+        """,
+        """
+        ....
+        .dd.
+        .dd.
+        ....
+        """,
+        """
+        ....
+        ....
+        ..d.
+        ....
+        """])
+
+def build_molt(bm):
+    voxels(bm, [
+        """
+        oooo
+        o..o
+        o..o
+        oooo
+        """,
+        """
+        o..o
+        o..o
+        o..o
+        o..o
+        """])
+
+
 PIECES = {  # the dragon kit; the game finds each mesh by these names
     "head": build_head,
     "straight": build_straight,
@@ -246,6 +316,12 @@ TILES = {  # one entry per kind in core/board.gd's TILES; a new kind is one buil
 }
 BANANA_SLUG = {
     "bananaSlug": build_banana_slug,
+}
+
+POWERUPS = {
+    "mushroom": build_mushroom,
+    "dew": build_dew,
+    "molt": build_molt,
 }
 
 # --- Objects and layout ---------------------------------------------------------
@@ -281,7 +357,7 @@ def lay_out_kit(scene):
     """One row per registry, so a GLB viewer shows a tidy catalog instead of every piece
     stacked on the origin. Each mesh is still modeled around its own cell's center."""
     spacing = 1.5
-    for row, registry in enumerate([PIECES, TILES, BANANA_SLUG]):
+    for row, registry in enumerate([PIECES, TILES, BANANA_SLUG, POWERUPS]):
         for column, (name, build) in enumerate(registry.items()):
             make_object(scene, name, build, location=(column * spacing, -row * spacing, 0))
 
