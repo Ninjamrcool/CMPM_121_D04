@@ -13,7 +13,7 @@ const DIRECTIONS := {
 	"ui_right": Vector2i.RIGHT,
 }
 
-var session := Session.new(Board.bordered(GRID), SEED)
+var session: Session
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segments: Array[MeshInstance3D] = []
 var food: MeshInstance3D = null
@@ -26,6 +26,11 @@ var _clock := 0.0
 
 func _ready() -> void:
 	meshes = Stage.load_kit()
+	var first_level := Level.from_file(Level.all_paths()[0])
+	if first_level.error != "":
+		push_error(first_level.error)
+		return
+	session = Session.new(first_level.board, SEED)
 	_build_stage()
 	_draw_dragon()
 	_create_food()
