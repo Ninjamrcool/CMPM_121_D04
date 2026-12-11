@@ -2,7 +2,6 @@
 ## It never decides rules: those live in core/session.gd.
 extends Node3D
 
-const GRID := Vector2i(48, 48)  # your call: bigger grids make the dragon feel finer
 const SEED := 121
 const TICK_SECONDS := 0.1
 const CAMERA_OFFSET := Vector3(0, 11, 7.5)  # above and behind the head
@@ -18,6 +17,8 @@ var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (
 var segments: Array[MeshInstance3D] = []
 var food: MeshInstance3D = null
 var camera := Camera3D.new()
+var stage: Stage
+var won := false
 var game_over_ui: CanvasLayer
 var score_label: Label
 var game_over_label: Label
@@ -26,11 +27,10 @@ var _clock := 0.0
 
 func _ready() -> void:
 	meshes = Stage.load_kit()
-	var first_level := Level.from_file(Level.all_paths()[0])
-	if first_level.error != "":
-		push_error(first_level.error)
+	var first_board: Board = _load_board(0)
+	if first_board == null:
 		return
-	session = Session.new(first_level.board, SEED)
+	session = Session.new(first_board, SEED)
 	_build_stage()
 	_draw_dragon()
 	_create_food()
@@ -47,12 +47,23 @@ func _unhandled_input(event: InputEvent) -> void:
 	if session.game_over and event.is_action_pressed("ui_accept"):
 		session.reset()
 
+	if won and event.is_action_pressed("ui_accept"):
+		var first_board: Board = _load_board(0)
+		if first_board == null:
+			return
+		session = Session.new(first_board, SEED)
+		won = false
+		_swap_stage()
+		camera.position = _center(session.dragon.body[0]) + CAMERA_OFFSET
+
 
 func _process(delta: float) -> void:
 	_clock += delta
 	while _clock >= TICK_SECONDS:
 		_clock -= TICK_SECONDS
 		session.tick()
+		if session.level_complete:
+			_advance_level()
 		_draw_dragon()
 		_update_food()
 		_update_game_over_ui()
@@ -77,7 +88,12 @@ func _update_food() -> void:
 
 func _update_game_over_ui() -> void:
 	score_label.text = "Score: " + str(session.score)
-	if session.game_over:
+	if won:
+		game_over_ui.visible = true
+		game_over_label.text = (
+			"You win!\nScore: " + str(session.score) + "\nPress space to play again"
+		)
+	elif session.game_over:
 		game_over_ui.visible = true
 		game_over_label.text = (
 			"Game Over\nScore: " + str(session.score) + "\nPress space to restart"
@@ -88,8 +104,41 @@ func _update_game_over_ui() -> void:
 
 ## Sky, light, and tiles live in app/stage.gd; the camera follows the head.
 func _build_stage() -> void:
-	add_child(Stage.new(session.board.tiles, meshes))
+	_swap_stage()
 	add_child(camera)
+	camera.position = _center(session.dragon.body[0]) + CAMERA_OFFSET
+
+
+func _swap_stage() -> void:
+	if stage != null:
+		remove_child(stage)
+		stage.queue_free()
+
+	stage = Stage.new(session.board.tiles, meshes)
+	add_child(stage)
+
+
+func _load_board(index: int) -> Board:
+	var level := Level.from_file(Level.all_paths()[index])
+	if level.error != "":
+		push_error(level.error)
+		return null
+	return level.board
+
+
+func _advance_level() -> void:
+	var paths := Level.all_paths()
+	var next_index := session.level + 1
+	if next_index >= paths.size():
+		won = true
+		return
+
+	var next_board: Board = _load_board(next_index)
+	if next_board == null:
+		return
+
+	session.next_level(next_board)
+	_swap_stage()
 	camera.position = _center(session.dragon.body[0]) + CAMERA_OFFSET
 
 
