@@ -13,8 +13,8 @@ Two items from two different groups (see the D4 guide's "The menu" tab).
 
 | Item | Group | Done when (in your words) |
 | --- | --- | --- |
-| _item_ | _group_ | _what you will be able to show_ |
-| _item_ | _group_ | _what you will be able to show_ |
+| Levels in text files | Language | 3 levels with text files in levels/, one character per cell with a key mapping letters to tile types, adding levels means adding files (no code change), eating N (incremental per level) slugs to advance to next level, tests: level files parse, start cells are clear |
+| Powerups | Systems | 3 powerups: mushroom (shrink/shed in size), dew (double points), molt (pass through own body like a ghost), each has its own class, adding a 4th means a new file + extra line in registry no rule change, one test per powerup |
 
 ## Words we use
 
@@ -29,6 +29,7 @@ already here from the starter; keep them accurate as you change things.
 | tile kind | what a cell is made of, such as `floor` or `wall` | `Board.TILES`, `TILES` in `tools/build_art.py` |
 | piece | one model in the kit: head, straight, turn, tail | `Kit.Piece`, `PIECES` in `tools/build_art.py` |
 | banana slug, food | what the player eats to grow longer | `BANANA_SLUG` in `tools/build_art.py` |
+| score | points the player has, 1 per food consumed | `Session.score` in `core/session.gd` |
 
 | _word_ | _meaning_ | _where_ |
 
