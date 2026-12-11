@@ -14,13 +14,13 @@ var session_seed: int
 var _random_number_generator: RandomNumberGenerator
 
 
-func _init(grid_size: Vector2i, init_seed: int) -> void:
+func _init(init_board: Board, init_seed: int) -> void:
 	session_seed = init_seed
 	_random_number_generator = RandomNumberGenerator.new()
 	_random_number_generator.seed = session_seed
 
-	board = Board.bordered(grid_size)
-	dragon = Dragon.new(grid_size)
+	board = init_board
+	dragon = Dragon.new(board.size)
 	game_over = false
 	score = 0
 	_scatter_food()
@@ -58,7 +58,7 @@ func _check_game_over() -> bool:
 
 
 func reset() -> void:
-	_init(board.size, session_seed)
+	_init(board, session_seed)
 
 
 func tick() -> void:

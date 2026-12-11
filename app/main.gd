@@ -13,7 +13,7 @@ const DIRECTIONS := {
 	"ui_right": Vector2i.RIGHT,
 }
 
-var session := Session.new(GRID, SEED)
+var session := Session.new(Board.bordered(GRID), SEED)
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segments: Array[MeshInstance3D] = []
 var food: MeshInstance3D = null
