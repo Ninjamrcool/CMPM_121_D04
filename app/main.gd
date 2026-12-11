@@ -19,6 +19,8 @@ var segments: Array[MeshInstance3D] = []
 var food: MeshInstance3D = null
 var camera := Camera3D.new()
 var game_over_ui: CanvasLayer
+var score_label: Label
+var game_over_label: Label
 var _clock := 0.0
 
 
@@ -28,6 +30,7 @@ func _ready() -> void:
 	_draw_dragon()
 	_create_food()
 	_build_game_over_ui()
+	_build_score_ui()
 
 
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
@@ -68,8 +71,12 @@ func _update_food() -> void:
 
 
 func _update_game_over_ui() -> void:
+	score_label.text = "Score: " + str(session.score)
 	if session.game_over:
 		game_over_ui.visible = true
+		game_over_label.text = (
+			"Game Over\nScore: " + str(session.score) + "\nPress space to restart"
+		)
 	else:
 		game_over_ui.visible = false
 
@@ -113,15 +120,23 @@ func _build_game_over_ui() -> void:
 	var container: CenterContainer = CenterContainer.new()
 	container.set_anchors_preset(Control.PRESET_FULL_RECT)
 
-	var label: Label = Label.new()
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 70)
-	label.text = "Game Over\nPress space to restart"
+	game_over_label = Label.new()
+	game_over_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	game_over_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	game_over_label.add_theme_font_size_override("font_size", 70)
+	game_over_label.text = "Game Over\nPress space to restart"
 
 	game_over_ui.add_child(container)
-	container.add_child(label)
+	container.add_child(game_over_label)
 	add_child(game_over_ui)
+
+
+func _build_score_ui() -> void:
+	var score_ui := CanvasLayer.new()
+	score_label = Label.new()
+	score_label.add_theme_font_size_override("font_size", 40)
+	score_ui.add_child(score_label)
+	add_child(score_ui)
 
 
 func _center(cell: Vector2i) -> Vector3:

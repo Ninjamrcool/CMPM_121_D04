@@ -8,6 +8,7 @@ var board: Board
 var dragon: Dragon
 var food_location: Vector2i
 var game_over: bool
+var score: int
 
 var session_seed: int
 var _random_number_generator: RandomNumberGenerator
@@ -21,6 +22,7 @@ func _init(grid_size: Vector2i, init_seed: int) -> void:
 	board = Board.bordered(grid_size)
 	dragon = Dragon.new(grid_size)
 	game_over = false
+	score = 0
 	_scatter_food()
 
 
@@ -58,6 +60,7 @@ func _check_game_over() -> bool:
 func reset() -> void:
 	_init(board.size, session_seed)
 
+
 func tick() -> void:
 	if game_over:
 		return
@@ -71,4 +74,5 @@ func tick() -> void:
 
 	if dragon.body[0] == food_location:
 		dragon.body.push_back(old_dragon_tail)
+		score += 1
 		_scatter_food()

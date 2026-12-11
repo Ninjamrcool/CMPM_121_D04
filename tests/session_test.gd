@@ -88,3 +88,12 @@ func test_nothing_moves_until_first_arrow_input() -> void:
 	session.dragon.turn(Vector2i(1, 0))
 	session.tick()
 	assert_eq(session.dragon.body[0], Vector2i(6, 5))
+
+
+func test_eating_food_increases_score() -> void:
+	var session := Session.new(Vector2i(10, 10), 121)
+	session.food_location = Vector2i(6, 5)
+	session.dragon.turn(Vector2i(1, 0))
+	assert_eq(session.score, 0)
+	session.tick()
+	assert_eq(session.score, 1)
