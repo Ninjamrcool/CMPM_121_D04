@@ -58,10 +58,6 @@ func _check_game_over() -> bool:
 func reset() -> void:
 	_init(board.size, session_seed)
 
-
-## One step of the rules. TODO for D4: food, growth, and collisions with the dragon's
-## own body and with solid tiles (board.is_solid). Each needs the dragon and something
-## else, which is why they go here rather than in Dragon.tick.
 func tick() -> void:
 	if game_over:
 		return

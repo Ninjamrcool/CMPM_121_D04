@@ -89,13 +89,17 @@ def srgb(hex_code):
 def make_materials():
     """One material per voxel character. Runs after reset_scene(), which would erase them."""
     PALETTE.update({
-        "#": pbr_material("Scales", "#2f9e5b", metallic=0.2, roughness=0.45),
-        "*": pbr_material("Gold", "#f2bf3a", metallic=1.0, roughness=0.3),
-        "e": pbr_material("Eye", "#ffb22e", emission="#ffa21a", strength=4.0),
-        "o": pbr_material("Ember", "#ff6a1a", emission="#ff4a08", strength=3.0),
-        "s": pbr_material("Stone", "#9e9883", roughness=0.85),
-        "t": pbr_material("Moss", "#6f8558", roughness=0.9),
-        "w": pbr_material("Brick", "#6b4d3d", roughness=0.9),
+        "w": pbr_material("GrassStalkBorder", "#30663e", roughness=0.9),
+        "W": pbr_material("GrassStalkCenter", "#407e4a", roughness=0.9),
+
+        "g": pbr_material("GrassLight", "#49AA56", roughness=0.9),
+        "G": pbr_material("GrassDark", "#3D9C5A", roughness=0.9),
+
+        "c": pbr_material("CentipedeBody", "#272727", metallic=0.5, roughness=0.4),
+        "C": pbr_material("CentipedeBodyTexture", "#3B3B3B", metallic=0.5, roughness=0.4),
+        "l": pbr_material("CentipedeLeg", "#702626", roughness=0.9),
+        "a": pbr_material("CentipedeAntennae","#AA8026", roughness=0.9),
+
         "b": pbr_material("Banana", "#ffee00", roughness=0.9),
         "B": pbr_material("BananaSpot", "#464646", roughness=0.9),
         "E": pbr_material("BananaEye", "#000000", roughness=0.9),
@@ -128,70 +132,85 @@ def voxels(bm, layers, below_ground=0):
 
 def build_head(bm):
     voxels(bm, ["""
-        .##.
-        ####
-        ####
-        .##.
+        ....
+        .cC.
+        .Cc.
+        lCcl
         """, """
-        ....
-        e##e
-        .##.
-        .##.
+        .cc.
+        .Cc.
+        .CC.
+        .cC.
         """, """
+        a..a
         ....
         ....
-        *..*
+        ....
+        """, """
+        a..a
+        ....
+        ....
         ....
         """])
 
 
 def build_straight(bm):
     voxels(bm, ["""
-        .##.
-        .##.
-        .##.
-        .##.
+        lcCl
+        .Cc.
+        lCCl
+        .cc.
         """, """
-        ....
-        .*..
-        ....
-        .*..
+        .cc.
+        .Cc.
+        .CC.
+        .cC.
         """])
 
 
 def build_turn(bm):
     voxels(bm, ["""
+        .l.l
+        lcCC
+        .cCc
+        lCc.
+        """, """
         ....
-        .###
-        .###
-        .##.
+        .CcC
+        .ccC
+        .Cc.
         """])
 
 
 def build_tail(bm):
     voxels(bm, ["""
-        .##.
-        .##.
-        ..#.
-        ..o.
+        lCCl
+        .cc.
+        ..c.
+        ....
+        """, """
+        .Cc.
+        ..c.
+        ....
+        ....
         """])
 
 
 def build_floor(bm):
     voxels(bm, ["""
-        ssst
-        stss
-        ssss
-        tsss
+        gGGg
+        GgGg
+        GgGg
+        gggG
         """], below_ground=1)
 
 
 def build_wall(bm):
     voxels(bm, ["""
-        wwww
-        wwww
-        wwww
-        wwww
+        WWWW
+        WwwW
+        WwwW
+        WWWW
         """] * 3)
 
 def build_banana_slug(bm):

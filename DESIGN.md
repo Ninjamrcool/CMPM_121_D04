@@ -65,4 +65,4 @@ versions we run (Godot 4.7, Blender 5.2). Add a row when a decision depends on o
 
 | Claim | Source (link) | How we checked it |
 | --- | --- | --- |
-| _what the tool does_ | _manual page or source file_ | _what we ran or looked at_ |
+| Metallic and roughness properties survive export | https://docs.blender.org/manual/en/5.2/addons/scene_gltf2.html "Metallic and Roughness"| Running `deno task kit` visibly shows sun reflection on metallic materials, less so on rough materials |
