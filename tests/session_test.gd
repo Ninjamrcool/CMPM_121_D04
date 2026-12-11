@@ -97,3 +97,52 @@ func test_eating_food_increases_score() -> void:
 	assert_eq(session.score, 0)
 	session.tick()
 	assert_eq(session.score, 1)
+
+
+func test_first_level_target_is_three() -> void:
+	var session := Session.new(Board.bordered(Vector2i(10, 10)), 121)
+	assert_eq(session.slug_target(), 3)
+
+
+func test_one_slug_does_not_finish_the_first_level() -> void:
+	var session := Session.new(Board.bordered(Vector2i(10, 10)), 121)
+	session.food_location = Vector2i(6, 5)
+	session.dragon.turn(Vector2i(1, 0))
+	session.tick()
+	assert_eq(session.level_complete, false)
+
+
+func test_reaching_the_target_finishes_the_level() -> void:
+	var session := Session.new(Board.bordered(Vector2i(10, 10)), 121)
+	session.slugs_this_level = 2
+	session.food_location = Vector2i(6, 5)
+	session.dragon.turn(Vector2i(1, 0))
+	session.tick()
+	assert_eq(session.level_complete, true)
+
+
+func test_next_level_advances_and_keeps_score() -> void:
+	var session := Session.new(Board.bordered(Vector2i(10, 10)), 121)
+	session.food_location = Vector2i(6, 5)
+	session.dragon.turn(Vector2i(1, 0))
+	session.tick()
+	session.next_level(Board.bordered(Vector2i(10, 10)))
+	assert_eq(session.level, 1)
+	assert_eq(session.slug_target(), 5)
+	assert_eq(session.score, 1)
+	assert_eq(session.level_complete, false)
+
+
+func test_nothing_moves_while_the_level_is_complete() -> void:
+	var session := Session.new(Board.bordered(Vector2i(10, 10)), 121)
+	session.level_complete = true
+	session.dragon.turn(Vector2i(1, 0))
+	session.tick()
+	assert_eq(session.dragon.body[0], Vector2i(5, 5))
+
+
+func test_crash_restart_keeps_the_level() -> void:
+	var session := Session.new(Board.bordered(Vector2i(10, 10)), 121)
+	session.next_level(Board.bordered(Vector2i(10, 10)))
+	session.reset()
+	assert_eq(session.level, 1)

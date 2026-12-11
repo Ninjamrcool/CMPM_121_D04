@@ -4,11 +4,18 @@
 class_name Session
 extends RefCounted
 
+const FIRST_TARGET := 3
+const TARGET_STEP := 2
+
 var board: Board
 var dragon: Dragon
 var food_location: Vector2i
 var game_over: bool
 var score: int
+
+var level := 0
+var slugs_this_level: int
+var level_complete: bool
 
 var session_seed: int
 var _random_number_generator: RandomNumberGenerator
@@ -23,6 +30,21 @@ func _init(init_board: Board, init_seed: int) -> void:
 	dragon = Dragon.new(board.size)
 	game_over = false
 	score = 0
+	slugs_this_level = 0
+	level_complete = false
+	_scatter_food()
+
+
+func slug_target() -> int:
+	return FIRST_TARGET + TARGET_STEP * level
+
+
+func next_level(new_board: Board) -> void:
+	board = new_board
+	level += 1
+	dragon = Dragon.new(board.size)
+	slugs_this_level = 0
+	level_complete = false
 	_scatter_food()
 
 
@@ -62,7 +84,7 @@ func reset() -> void:
 
 
 func tick() -> void:
-	if game_over:
+	if game_over or level_complete:
 		return
 
 	var old_dragon_tail := dragon.body[dragon.body.size() - 1]
@@ -75,4 +97,7 @@ func tick() -> void:
 	if dragon.body[0] == food_location:
 		dragon.body.push_back(old_dragon_tail)
 		score += 1
+		slugs_this_level += 1
+		if slugs_this_level >= slug_target():
+			level_complete = true
 		_scatter_food()
