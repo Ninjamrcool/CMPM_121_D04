@@ -16,6 +16,7 @@ var session: Session
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segments: Array[MeshInstance3D] = []
 var food: MeshInstance3D = null
+var powerup_view: MeshInstance3D = null
 var camera := Camera3D.new()
 var stage: Stage
 var won := false
@@ -34,6 +35,7 @@ func _ready() -> void:
 	_build_stage()
 	_draw_dragon()
 	_create_food()
+	_create_powerup()
 	_build_game_over_ui()
 	_build_score_ui()
 
@@ -66,6 +68,7 @@ func _process(delta: float) -> void:
 			_advance_level()
 		_draw_dragon()
 		_update_food()
+		_update_powerup()
 		_update_game_over_ui()
 	_follow(delta)
 
@@ -84,6 +87,22 @@ func _update_food() -> void:
 	var random = RandomNumberGenerator.new()
 	random.seed = session.session_seed + session.dragon.body.size()
 	food.rotation.y = (random.randi() % 4) * (PI / 2)
+
+
+func _create_powerup() -> void:
+	powerup_view = MeshInstance3D.new()
+	add_child(powerup_view)
+	_update_powerup()
+
+
+func _update_powerup() -> void:
+	if session.powerup == null:
+		powerup_view.visible = false
+		return
+
+	powerup_view.visible = true
+	powerup_view.mesh = meshes[session.powerup.kind()]
+	powerup_view.position = _center(session.powerup_location)
 
 
 func _update_game_over_ui() -> void:
