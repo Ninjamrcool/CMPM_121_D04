@@ -4,6 +4,10 @@ A snake game where you play as a centipede on the forest floor, eating banana sl
 
 Game Link: https://ninjamrcool.github.io/CMPM_121_D04/
 
+## Controls:
+- Arrow keys to change directions
+- Sace to restart after the game is over
+
 ## To run locally:
 Clone the repository, then run `deno task setup`, `deno task doctor`, and `deno task dev` (or `deno task preview` for a web build)
 
@@ -25,8 +29,7 @@ Clone the repository, then run `deno task setup`, `deno task doctor`, and `deno 
 
 ## Layout
 
-- `DESIGN.md`: your target, your two menu choices, and the words your project uses. Your
-  partner and the optional review bot read it to learn where you are headed.
+- `DESIGN.md`: your target, your two menu choices, and the words your project uses.
 
 - `project.godot`, `main.tscn`, `export_presets.cfg`: Godot's own config, plain text, editable by hand.
   `project.godot` is Godot's project settings file (INI-like: `[section]` and `key=value`). It
@@ -40,9 +43,9 @@ Clone the repository, then run `deno task setup`, `deno task doctor`, and `deno 
 - `core/kit.gd`: which piece (head, straight, turn, tail) goes in each cell and how far to rotate it.
 - `core/board.gd`: the tile vocabulary: which kind of tile is in each cell, and what each kind
 - `core/powerup.gd`: defines a base class that other powerups derive from
-- `core/powerups/*`: a folder which holds different classes that inherit from Powerup, such as mushroomms
+- `core/powerups/*`: a folder which holds different classes that inherit from `Powerup`, such as `Mushroom`
 - `core/level.gd`: parses a level file into an object which holds a board
-- `levels/*`: a folder of text files which get parsed into level objects in `level.ds`
+- `levels/*`: a folder of text files which get parsed into level objects in `core/level.gd`
 - `app/main.gd`: the engine adapter. Keeps the clock, ticks the session, draws the dragon with four
   shared meshes, and follows it with the camera.
 - `app/stage.gd`: sky, sun, glow, fog, and one instanced mesh per tile kind.

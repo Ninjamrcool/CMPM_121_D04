@@ -30,34 +30,38 @@ already here from the starter; keep them accurate as you change things.
 | piece | one model in the kit: head, straight, turn, tail | `Kit.Piece`, `PIECES` in `tools/build_art.py` |
 | banana slug, food | what the player eats to grow longer | `BANANA_SLUG` in `tools/build_art.py` |
 | score | points the player has, 1 per food consumed | `Session.score` in `core/session.gd` |
-
-| _word_ | _meaning_ | _where_ |
+| powerup | an object randomly placed in the level, changes the game rules when collided with | `Powerup` in `core/powerup.gd` |
 
 ## Where things live
 
-_Where do the rules live, where does drawing happen, and how does an event get from
-one to the other in your project?_
+- `core/*` This folder is where the game's rules live. Everything that happens during each game tick is done here, such as collisions, dragon movement, or powerups. Each game tick starts in `core/session.gd`, then reach other files through function calls.
+- `app/*` Here is where the game is rendered to the user. Using Godot and the models made in `art/*` and `tools/*`, the app runs an update loop, repeating calls to tick the session, then uses the session's resulting state to draw the tiles, food, powerups, and player onto the screen.
 
 ## Adding a tile kind
 
-_The steps a teammate would follow, naming your actual files._
+- Pick a name for the tile, such as "mud", use the same string for every step
+- Make the 3D model in `tools/build_art.py`. Write a function which builds the tile, add its entry to the `TILES` list, then run `deno task art`.
+- Add the tile to the `LEGEND` object in `core/level.gd`. Pick a character to represent it, this will be used when defining levels in `levels/*`
+- Add the tile to the `TILES` list in `core/board.gd`. Define whether the tile is solid or not.
+
 
 ## Patterns, and what they bought us
 
-_Each pattern you used on purpose, where it is, and what it made easier (or harder).
-Where a SOLID principle explains why it helped (for example, open/closed: a new tile
-kind or powerup is added, not edited in), say which one._
+Extract Function: Taking code from one function and moving it into another well named function. This was used a lot in functions like `_ready()` in `app/main.gd`. Ready has many responsibilities, so rather than having a function with a hundred lines, instead it reads as many independent steps after another, "build the stage, then draw the dragon, then create the food", etc. By doing this, developers can easily find the exact functionality in a function they are looking for.
+
+Single responsibility principle: Files and classes are separated by their responsibilities. For example, `core/dragon.gd` only handles updating the dragon, `core/level.gd` only handles parsing and building level objects, and each powerup file handles only one powerup. Doing this helps keep the purpose of each file clear, letting programmers hold less in their brains while debugging.
+
+Named Constants: Defining named constants in code as opposed to magic numbers. Constants such as `LEGEND` in `core/level.gd`, make clear the purpose of the data, that its a mapping from characters to tiles. This pattern makes code easier to read and understand, by not having mysterious numbers littered around the code. It also reduces code duplication, preventing what should be the same data from drifting apart in two different spots.
 
 ## One idea we carried over
 
-_Pick one idea you used earlier this quarter in TypeScript (for example a Command queue,
-a core kept apart from the framework, data-driven content, or a boundary gate) and
-describe its transfer at three levels:_
+One idea we carried over is the enemy waves from Neon Warden (E4). Similar to the waves, the levels for this game are data driven, and defined in text files in the `levels` folder. 
 
-- _**The problem:** what goes wrong without it, in any engine or language._
-- _**The practice:** what we do about it, the same here as in our TypeScript Demos._
-- _**The mechanism:** how Godot, GDScript, or Blender does it, and what changed from
-  TypeScript (what got easier, what got harder, what we had to give up)._
+Without data driving levels like this, the codebase would end up with lots of code duplication and hard coded magic numbers, making future level additions more difficult.
+
+To solve this problem, the data of the levels is extracted away from the functionality of the levels. So when new levels are added, the code behind the levels doesn't change at all.
+
+The main difference between this implementationn and Neon Warden is the location of the data, instead of being in a table at the top of the script, its in entirely separate files in a folder. This gives the benefit of separating files into singular responsibilities, while letting potential designers tune the game without reading any of the code. 
 
 ## Sources we relied on
 
